@@ -28,8 +28,13 @@ button {
     margin-top: 60px;
 }
 
-.open-questions small {
+.open-question small {
+    display: block;
     color: #555;
+}
+
+.open-question .note {
+    margin-top: 10px;
 }
 </style>
 </head>
@@ -54,15 +59,44 @@ button {
 
 <section class="open-questions">
     <h2>Открытые вопросы</h2>
-
-    <p>
-    Как двадцатикратно увеличить камблоговскую мощность за несколько ближайших летних недель?
-    </p>
-
-    <small>
-    Под мощностью здесь понимается количество и качество ценности, которую участник получает от взаимодействия с Камблогом — в неделю и на единицу затрачиваемого ресурса: энергии, времени, денег.
-    </small>
+    <div id="open-questions-list"></div>
 </section>
+
+<script>
+fetch('open-questions.json')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Не удалось загрузить вопросы');
+        }
+
+        return response.json();
+    })
+    .then(questions => {
+        const list = document.querySelector('#open-questions-list');
+
+        questions
+            .filter(question => question.status === 'open')
+            .forEach(question => {
+                const item = document.createElement('article');
+                const title = document.createElement('p');
+                const definition = document.createElement('small');
+                const note = document.createElement('small');
+
+                item.className = 'open-question';
+                title.textContent = question.title;
+                definition.textContent = question.definition;
+                note.className = 'note';
+                note.textContent = question.note;
+
+                item.append(title, definition, note);
+                list.append(item);
+            });
+    })
+    .catch(() => {
+        document.querySelector('#open-questions-list').textContent =
+            'Не удалось загрузить открытые вопросы.';
+    });
+</script>
 
 </body>
 </html>
